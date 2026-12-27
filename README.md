@@ -1,17 +1,29 @@
-# Predicción de rendimiento de caña de azúcar: Ingenio Providencia
+# Predicción de rendimiento y calidad de caña de azúcar: Ingenio Providencia
+
+Modelos de aprendizaje automático que anticipan, antes de la cosecha, las toneladas de caña por hectárea (TCH) y el porcentaje de sacarosa (%Sac.Caña) de las suertes del Ingenio Providencia (Valle del Cauca, Colombia), y que clasifican los lotes de la variedad CC01-1940 en desempeño bajo, medio o alto.
 
 Laboratorio 1 de Algoritmos y Programación III, Universidad Icesi. Autor: Juan José Gordillo Córdoba.
 
-El notebook [`Laboratorio1_Ingenio_Providencia.ipynb`](Laboratorio1_Ingenio_Providencia.ipynb) contiene el análisis completo, ejecutado y con sus salidas.
+| Entregable | Descripción |
+|---|---|
+| [Informe (PDF)](informe/Informe_Laboratorio1_Ingenio_Providencia.pdf) | Informe en formato de artículo de dos columnas: datos, metodología, resultados, discusión y conclusiones |
+| [Notebook](Laboratorio1_Ingenio_Providencia.ipynb) | Análisis completo, ejecutado y con sus salidas |
 
-## Problema
+## Resultados principales
 
-Anticipar, antes del corte, dos resultados de cada suerte (lote) del Ingenio Providencia, en el valle del Cauca:
+Las métricas de prueba se calculan sobre un 20 % de las cosechas apartado antes de modelar. La validación es la media de una validación cruzada de cinco pliegues sobre el 80 % restante.
 
-- **Regresión:** toneladas de caña por hectárea (TCH) y porcentaje de sacarosa (%Sac.Caña).
-- **Clasificación:** desempeño Bajo, Medio o Alto en TCH y en sacarosa para los lotes de la variedad CC01-1940, con las clases definidas por terciles del conjunto de entrenamiento.
+| Tarea | Métrica | Entrenamiento | Validación | Prueba | Referencia en prueba |
+|---|---|---|---|---|---|
+| Regresión de TCH | R² | 0,675 | 0,574 | **0,594** | 0,306 (regresión lineal) |
+| Regresión de %Sac.Caña | R² | 0,662 | 0,552 | **0,579** | 0,313 (regresión lineal) |
+| Clasificación de TCH | F1 macro | 0,714 | 0,633 | **0,633** | 0,469 (Random Forest) |
+| Clasificación de %Sac.Caña | F1 macro | 0,672 | 0,600 | **0,591** | 0,566 (XGBoost) |
 
-Solo se usan variables disponibles antes de cosechar. Las que se miden en el corte, el transporte o el laboratorio (`Rdto`, `TAH`, `TCHM`, `Vejez`, `%ME`, `Brix`, entre otras) se excluyen para evitar fuga de información.
+- La regresión final es una mezcla con pesos iguales de XGBoost, LightGBM y CatBoost. Explica casi el doble de varianza que la regresión lineal y reduce el error absoluto medio de TCH de 21,0 a 15,3 t/ha.
+- La clasificación final es un modelo integrado que suma las cosechas de la base histórica, predice el valor continuo y luego asigna la clase. La mejora es significativa en TCH (prueba de McNemar, p = 7,3 x 10^-8), pero no en sacarosa (p = 0,80).
+- Los intervalos de predicción conforme del 90 % cubren el 90,8 % de los lotes de prueba en TCH y el 90,5 % en sacarosa.
+- Las toneladas mensuales se predicen con un error absoluto porcentual medio de 2,5 %.
 
 ## Datos
 
@@ -22,55 +34,31 @@ Los datos pertenecen al ingenio y **no se incluyen en este repositorio**. El not
 | `HISTORICO_SUERTES.xlsx` | `Hoja1` | 21.027 cosechas de 5.799 suertes, de enero de 2017 a julio de 2024, con 85 columnas de manejo, clima, suelo y resultados |
 | `BD_IPSA_1940.xlsx` | `BD_IPSA` | 2.187 cosechas de 1.115 lotes de la variedad CC01-1940, de julio de 2014 a enero de 2021 |
 
-Las salidas del notebook muestran solo métricas, tablas agregadas y figuras, nunca filas de los datos.
+Las salidas del notebook y del informe muestran solo métricas, tablas agregadas y figuras, nunca filas de los datos.
 
-## Método
+## Metodología
 
-- **Calidad de datos.** La lluvia registrada en 0 en todo el ciclo (36,8 % de las cosechas) se trata como dato faltante y se imputa por zona y mes, con un indicador. Los nulos del madurante significan que no se aplicó y se imputan en 0.
-- **Variables.** Además de las variables previas al corte, se construyen derivadas (fecha y mes cíclico, edad de la cepa, lluvia mensual, riego por hectárea) y un historial del lote, la hacienda, la variedad dentro de la hacienda y la zona, que solo usa cosechas cortadas al menos 30 días antes.
-- **Validación.** Se aparta un 20 % de prueba antes de modelar. Todo lo demás se elige con validación cruzada de 5 pliegues sobre el 80 % restante, y en cada pliegue el historial se reconstruye sin las filas de validación.
-- **Regresión.** Referencia lineal con errores robustos HC3 y diagnóstico de influencia (distancia de Cook). El modelo final promedia XGBoost, LightGBM y CatBoost con pesos iguales.
-- **Clasificación.** Logística L1, KNN, SVM RBF, Random Forest y XGBoost entrenados solo con BD_IPSA_1940, frente a un modelo integrado que suma las cosechas de HISTORICO_SUERTES, predice el valor continuo y luego asigna la clase.
-- **Análisis adicional.** Importancia por permutación de familias de variables, dependencia parcial, curvas de aprendizaje, validación con lotes y haciendas nunca vistos, intervalos de predicción conforme del 90 % y validación temporal.
+1. **Calidad de datos.** La lluvia registrada en cero en todo el ciclo (36,8 % de las cosechas) se trata como dato faltante y se imputa por zona y mes, con un indicador. Los nulos del madurante significan que no se aplicó.
+2. **Fuga de información.** Se excluyen todas las variables que se miden después del corte, en el transporte o en la fábrica (`Rdto`, `TAH`, `TCHM`, `Vejez`, materia extraña, entre otras).
+3. **Variables.** 50 predictores previos al corte y 26 de historial del lote, la hacienda, la variedad y la zona, que solo usan cosechas cortadas al menos 30 días antes y que pertenecen al entrenamiento.
+4. **Validación.** Prueba apartada desde el inicio y validación cruzada de cinco pliegues, con el historial reconstruido en cada pliegue.
+5. **Modelos.** Regresión lineal con errores robustos HC3 como referencia; Random Forest, XGBoost, LightGBM y CatBoost; en clasificación, además, logística L1, KNN y SVM.
+6. **Análisis complementarios.** Importancia por familias de variables, dependencia parcial, curvas de aprendizaje, validación con suertes nunca vistas, intervalos conformes y validación temporal.
 
-## Resultados
+## Alcance y limitaciones
 
-Regresión en R² y clasificación en F1 macro. La validación es la media de la validación cruzada de 5 pliegues; la prueba es el 20 % apartado al inicio.
-
-| Tarea | Entrenamiento | Validación | Prueba | Brecha (entren. menos valid.) |
-|---|---|---|---|---|
-| Regresión TCH | 0,675 | 0,574 | **0,594** | 0,10 |
-| Regresión %Sac.Caña | 0,662 | 0,552 | **0,579** | 0,11 |
-| Clasificación TCH | 0,714 | 0,633 | **0,633** | 0,08 |
-| Clasificación %Sac.Caña | 0,672 | 0,600 | **0,591** | 0,07 |
-
-Referencias en prueba: la media da R² = 0 y la regresión lineal 0,306 en TCH y 0,313 en sacarosa. En clasificación, la clase mayoritaria da F1 de 0,17 y el mejor modelo entrenado solo con BD_IPSA_1940 da 0,469 en TCH (Random Forest) y 0,566 en sacarosa (XGBoost).
-
-Otros resultados:
-
-- Los intervalos conformes del 90 % cubren el 90,8 % de los lotes de prueba en TCH y el 90,5 % en sacarosa.
-- Las toneladas por mes se predicen con un error absoluto porcentual medio de 2,5 %.
-- Las curvas de aprendizaje indican que más cosechas todavía mejorarían el modelo.
-
-## Límites
-
-- **Haciendas sin historial.** Con validación por haciendas nunca vistas, el R² de TCH cae a 0,34 (0,46 en sacarosa).
-- **Predicción de cosechas futuras.** Entrenando con el 80 % más antiguo y prediciendo el 20 % más reciente, el R² es 0,55 en TCH (con reentrenamiento trimestral) y 0,47 en sacarosa. Es la estimación más realista para uso operativo.
-- **Clasificación de sacarosa.** La ventaja del modelo integrado (0,591) sobre XGBoost entrenado solo con BD_IPSA_1940 (0,566) no es estadísticamente significativa: el intervalo de la diferencia va de −0,02 a 0,08 y McNemar da p = 0,80. En TCH la mejora sí es clara (p ≈ 7 × 10⁻⁸).
-- **Lotes pequeños.** En lotes de menos de 1 ha el intervalo del 90 % es de ± 55 t/ha; el modelo es más útil para lotes grandes y para totales.
+- **Predicción de cosechas futuras.** Entrenando con el 80 % más antiguo y prediciendo el 20 % más reciente, el R² es 0,547 en TCH (con reentrenamiento trimestral) y 0,467 en sacarosa. Es la estimación más realista para uso operativo.
+- **Clasificación de sacarosa.** La ventaja del modelo integrado sobre XGBoost entrenado solo con BD_IPSA_1940 no es estadísticamente significativa.
+- **Lotes pequeños.** En lotes de menos de 1 ha el intervalo del 90 % de TCH es de 55 t/ha hacia cada lado, por lo que el modelo es más útil para lotes grandes y para totales.
 - La clasificación solo vale para CC01-1940, la lluvia de más de un tercio de los lotes es imputada y los datos son observacionales.
 
-## Nota sobre el tope de brecha de 0,15
+## Nota sobre la selección de complejidad
 
-Para controlar el sobreajuste, solo se admitieron configuraciones con una brecha de hasta 0,15 entre entrenamiento y validación, y entre ellas se eligió la de mejor validación. Ese tope fue un criterio fijo, no derivado de los datos, y tuvo un costo: las configuraciones más complejas daban mejor validación (por ejemplo, LightGBM 0,588 frente a 0,568 en TCH y 0,565 frente a 0,547 en sacarosa) y, sin el tope, el R² de prueba en TCH era 0,629 en lugar de 0,594. En total el tope costó entre 0,02 y 0,04 de R² en prueba.
+Para controlar el sobreajuste solo se admitieron configuraciones con una brecha de hasta 0,15 entre entrenamiento y validación. Ese tope fue un criterio fijo, no derivado de los datos, y tuvo un costo: en validación cruzada, las configuraciones complejas superaban a las elegidas entre 0,016 y 0,021 de R² en TCH para los tres modelos de boosting, y entre 0,005 y 0,019 en sacarosa.
 
-La brecha es un diagnóstico, no el objetivo. Lo que estima el desempeño con datos nuevos es la validación, así que un modelo con brecha grande pero mejor validación generaliza mejor, aunque memorice más. La brecha merece pesar en la decisión cuando:
+La brecha es un diagnóstico, no el objetivo: lo que estima el desempeño con datos nuevos es la validación. Con una desviación entre pliegues cercana a 0,012, el error estándar de la media de cinco pliegues ronda 0,005, así que una ventaja de 0,02 supera tres errores estándar. La regla de un error estándar habría elegido las configuraciones complejas en casi todos los casos. Antes de adoptarlas conviene confirmar su ventaja en la validación temporal, porque la partición aleatoria puede premiar a un modelo que memoriza la identidad del lote. La sección V-A del informe desarrolla este punto.
 
-1. **La ganancia en validación está dentro del ruido.** Aquí la desviación entre pliegues es cercana a 0,012, así que 0,02 son menos de dos desviaciones. Una regla menos arbitraria que un tope fijo es la de un error estándar: elegir el modelo más simple cuya validación esté a menos de un error estándar de la mejor.
-2. **La validación puede ser optimista.** La partición aleatoria mezcla épocas y lotes, y un modelo que memoriza puede aprovechar la identidad del lote. Antes de preferir el modelo complejo conviene confirmar que su ventaja se mantiene con lotes y haciendas nunca vistos y en la validación temporal.
-3. **Importan otras cosas además del promedio**, como la estabilidad entre reentrenamientos o la calibración de los intervalos.
-
-## Cómo ejecutarlo
+## Reproducción
 
 Requiere Python 3.11 o superior (se ejecutó con Python 3.13).
 
@@ -78,12 +66,25 @@ Requiere Python 3.11 o superior (se ejecutó con Python 3.13).
 pip install -r requirements.txt
 ```
 
-Copia `HISTORICO_SUERTES.xlsx` y `BD_IPSA_1940.xlsx` en la misma carpeta del notebook. La variable `DATOS` de la celda de preparación del entorno apunta a esa carpeta (`Path('.')`); cámbiala solo si guardas los archivos en otra. Luego ejecuta todas las celdas en orden. Todas las particiones y modelos usan la semilla 42.
+Copia `HISTORICO_SUERTES.xlsx` y `BD_IPSA_1940.xlsx` en la misma carpeta del notebook y ejecuta todas las celdas en orden. La variable `DATOS` de la celda de preparación del entorno apunta a esa carpeta (`Path('.')`); cámbiala solo si guardas los archivos en otra. Todas las particiones y modelos usan la semilla 42.
+
+El informe se regenera con:
+
+```bash
+pip install reportlab pillow
+python informe/generar_informe.py
+```
+
+El script usa las fuentes Liberation Sans y las figuras de `informe/figuras/`, tomadas de las salidas del notebook.
 
 ## Estructura
 
 ```
-Laboratorio1_Ingenio_Providencia.ipynb   notebook ejecutado con sus salidas
-requirements.txt                         librerías que usa el notebook
-.gitignore                               excluye los datos (.xlsx, .xls, .csv)
+Laboratorio1_Ingenio_Providencia.ipynb       notebook ejecutado con sus salidas
+informe/
+  Informe_Laboratorio1_Ingenio_Providencia.pdf
+  generar_informe.py                          genera el PDF del informe
+  figuras/                                    figuras del informe
+requirements.txt                              librerías que usa el notebook
+.gitignore                                    excluye los datos (.xlsx, .xls, .csv)
 ```

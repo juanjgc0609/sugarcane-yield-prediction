@@ -78,12 +78,12 @@ Requiere Python 3.11 o superior (se ejecutó con Python 3.13).
 pip install -r requirements.txt
 ```
 
-Copia `HISTORICO_SUERTES.xlsx` y `BD_IPSA_1940.xlsx` en la misma carpeta del notebook, o cambia la variable `DATOS` de la celda de preparación del entorno para que apunte a la carpeta donde estén. Luego ejecuta todas las celdas en orden. Todas las particiones y modelos usan la semilla 42.
+Copia `HISTORICO_SUERTES.xlsx` y `BD_IPSA_1940.xlsx` en la misma carpeta del notebook. La variable `DATOS` de la celda de preparación del entorno apunta a esa carpeta (`Path('.')`); cámbiala solo si guardas los archivos en otra. Luego ejecuta todas las celdas en orden. Todas las particiones y modelos usan la semilla 42.
 
 ## Estructura
 
 ```
 Laboratorio1_Ingenio_Providencia.ipynb   notebook ejecutado con sus salidas
 requirements.txt                         librerías que usa el notebook
-.gitignore                               excluye los datos (.xlsx, .csv, DATOS/)
+.gitignore                               excluye los datos (.xlsx, .xls, .csv)
 ```

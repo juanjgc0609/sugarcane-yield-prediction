@@ -1,0 +1,11 @@
+numpy
+pandas
+openpyxl
+matplotlib
+seaborn
+scipy
+statsmodels
+scikit-learn>=1.4
+xgboost
+lightgbm
+catboost

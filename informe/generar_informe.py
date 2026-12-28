@@ -1,4 +1,4 @@
-"""Genera el informe del Laboratorio 1 (Ingenio Providencia) en PDF con formato de dos columnas tipo IEEE.
+"""Genera el informe del proyecto (Ingenio Providencia) en PDF con formato de dos columnas tipo IEEE.
 
 Uso: python generar_informe.py
 Requiere reportlab y las fuentes Liberation Sans (paquete fonts-liberation en Linux).
@@ -170,7 +170,7 @@ encabezado = bloque_flotante([
     P('Predicción del rendimiento y la calidad de la caña de azúcar en el Ingenio Providencia '
       'con información previa al corte', titulo),
     Spacer(1, 10), P('Juan José Gordillo Córdoba', autor),
-    P('Algoritmos y Programación III, Universidad Icesi, Cali, Colombia', afiliacion), Spacer(1, 6)])
+    P('Cali, Colombia', afiliacion), Spacer(1, 6)])
 
 fig_complejidad = bloque_flotante(figura('fig1_complejidad.png', 15.5 * cm, 1,
     f'{R2} de entrenamiento (punteado) y de validación cruzada (continuo) de cada familia de ensambles en tres niveles de '
@@ -573,6 +573,6 @@ plantillas = [
 
 doc = Documento(str(SALIDA), pagesize=A4, pageTemplates=plantillas,
                       title='Predicción del rendimiento y la calidad de la caña de azúcar en el Ingenio Providencia',
-                      author='Juan José Gordillo Córdoba', subject='Laboratorio 1, Algoritmos y Programación III, Universidad Icesi')
+                      author='Juan José Gordillo Córdoba', subject='Predicción de TCH y sacarosa con aprendizaje automático')
 doc.build(historia)
 print(f'Informe generado: {SALIDA}')

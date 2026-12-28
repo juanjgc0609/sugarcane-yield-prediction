@@ -2,7 +2,7 @@
 
 Modelos de aprendizaje automático que anticipan, antes de la cosecha, las toneladas de caña por hectárea (TCH) y el porcentaje de sacarosa (%Sac.Caña) de las suertes del Ingenio Providencia (Valle del Cauca, Colombia), y que clasifican los lotes de la variedad CC01-1940 en desempeño bajo, medio o alto.
 
-Laboratorio 1 de Algoritmos y Programación III, Universidad Icesi. Autor: Juan José Gordillo Córdoba.
+Autor: Juan José Gordillo Córdoba.
 
 | Entregable | Descripción |
 |---|---|

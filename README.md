@@ -6,8 +6,8 @@ Autor: Juan José Gordillo Córdoba.
 
 | Entregable | Descripción |
 |---|---|
-| [Informe (PDF)](informe/Informe_Laboratorio1_Ingenio_Providencia.pdf) | Informe en formato de artículo de dos columnas: datos, metodología, resultados, discusión y conclusiones |
-| [Notebook](Laboratorio1_Ingenio_Providencia.ipynb) | Análisis completo, ejecutado y con sus salidas |
+| [Informe (PDF)](informe/informe_prediccion_rendimiento_cana.pdf) | Informe en formato de artículo de dos columnas: datos, metodología, resultados, discusión y conclusiones |
+| [Notebook](prediccion_rendimiento_cana.ipynb) | Análisis completo, ejecutado y con sus salidas |
 
 ## Resultados principales
 
@@ -80,11 +80,11 @@ El script usa las fuentes Liberation Sans y las figuras de `informe/figuras/`, t
 ## Estructura
 
 ```
-Laboratorio1_Ingenio_Providencia.ipynb       notebook ejecutado con sus salidas
+prediccion_rendimiento_cana.ipynb    notebook ejecutado con sus salidas
 informe/
-  Informe_Laboratorio1_Ingenio_Providencia.pdf
-  generar_informe.py                          genera el PDF del informe
-  figuras/                                    figuras del informe
-requirements.txt                              librerías que usa el notebook
-.gitignore                                    excluye los datos (.xlsx, .xls, .csv)
+  informe_prediccion_rendimiento_cana.pdf
+  generar_informe.py                 genera el PDF del informe
+  figuras/                           figuras del informe
+requirements.txt                     librerías que usa el notebook
+.gitignore                           excluye los datos (.xlsx, .xls, .csv)
 ```

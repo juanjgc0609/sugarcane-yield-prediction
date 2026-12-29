@@ -16,7 +16,7 @@ from reportlab.platypus import (BaseDocTemplate, Flowable, Frame, Image, KeepTog
 
 AQUI = Path(__file__).resolve().parent
 FIGURAS = AQUI / 'figuras'
-SALIDA = AQUI / 'Informe_Laboratorio1_Ingenio_Providencia.pdf'
+SALIDA = AQUI / 'informe_prediccion_rendimiento_cana.pdf'
 
 DIRECTORIOS_FUENTES = [Path('/usr/share/fonts/truetype/liberation'), Path('/usr/share/fonts/liberation'),
                        Path('C:/Windows/Fonts'), Path.home() / 'Library/Fonts', AQUI / 'fuentes']
